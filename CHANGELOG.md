@@ -1,3 +1,88 @@
+## [2.3.0](https://github.com/Nanopublication/nanopub-py/compare/v2.2.2...v2.3.0) (2026-11-30)
+
+### Features
+
+* add ORCID validation with check digit verification ([d1b9609](https://github.com/Nanopublication/nanopub-py/commit/d1b9609785d212381d3804453cf1b7eff2c5b975))
+* add serialization for nanopublications in conventional TriG order ([28fa077](https://github.com/Nanopublication/nanopub-py/commit/28fa0776181d9331d4ca60c9651581884ed413b6))
+* **orcid_id:** add class for handling orcid_id objects ([5637af3](https://github.com/Nanopublication/nanopub-py/commit/5637af3f760463fefdbd4bb1aae0949d7b2e6e4d))
+* **profile:** allow signer id to be any URI (agent_id) ([3bca6e8](https://github.com/Nanopublication/nanopub-py/commit/3bca6e8b44e68fd9f4f951b26f3dd72335d7cc11))
+* **profile:** deprecate format_key in favor of normalize_* helpers ([84c8b03](https://github.com/Nanopublication/nanopub-py/commit/84c8b03c8a6a490262f021a240907bd31f657f07))
+* **profile:** validate and normalize ORCID iDs ([c7b799f](https://github.com/Nanopublication/nanopub-py/commit/c7b799fabe0ec300c09d45daf337469c18303829))
+* reject grlc query nanopublications whose SPARQL doesn't parse ([3785ffd](https://github.com/Nanopublication/nanopub-py/commit/3785ffde7a2b3799a9369bebe533b93d76de5152)), closes [#249](https://github.com/Nanopublication/nanopub-py/issues/249) [#266](https://github.com/Nanopublication/nanopub-py/issues/266)
+
+### Bug Fixes
+
+* add missing prefix declaration for nanopublication extraction query ([d0585d9](https://github.com/Nanopublication/nanopub-py/commit/d0585d9d3e8d8413962939918234ce152e5a752b))
+* **client:** recover from unresponsive Nanopub Query servers ([fa48fa0](https://github.com/Nanopublication/nanopub-py/commit/fa48fa0f2afc2d13fadfe77cea8e6016965d0b16)), closes [#163](https://github.com/Nanopublication/nanopub-py/issues/163)
+* **fdo:** retry transient HTTP failures when resolving FDOs ([67d0a84](https://github.com/Nanopublication/nanopub-py/commit/67d0a84a0fdeede0eeae27b962e4a4e0e7b17a78))
+* only refuse ill-typed literals when signing or publishing ([97b3f48](https://github.com/Nanopublication/nanopub-py/commit/97b3f484784c1b16cdc9c73e94bd9c7757d235e9))
+* **profile:** accept standard PEM/DER RSA keys on load ([8262b43](https://github.com/Nanopublication/nanopub-py/commit/8262b43a9c41bbda7a0e75437bd218bfb31b2770))
+* refuse ill-typed literals in a plain nanopub, warn in a signed one ([9883ca1](https://github.com/Nanopublication/nanopub-py/commit/9883ca17819c4d14457111158f417d1ac0aa9095))
+* reject ill-typed literals during validation ([021cbcf](https://github.com/Nanopublication/nanopub-py/commit/021cbcfff85c075cd7a6277f7cb4b68b69ee644f)), closes [#249](https://github.com/Nanopublication/nanopub-py/issues/249)
+* set a timeout on the remaining outbound HTTP requests ([a82af3d](https://github.com/Nanopublication/nanopub-py/commit/a82af3d44003f709d273b2aa3a9446d00ce09678))
+* **sign_utils:** verify RSA and DSA signatures of nanopublications ([ab2c239](https://github.com/Nanopublication/nanopub-py/commit/ab2c2393cf6728d06a6ffc3f22d105ded4654c55))
+* stop the test suite from writing into the developer's ~/.nanopub ([5a6f6b5](https://github.com/Nanopublication/nanopub-py/commit/5a6f6b533d33fd8738bb0fbfa608ae6db6c602e6)), closes [#269](https://github.com/Nanopublication/nanopub-py/issues/269)
+* **tests:** skip server-dependent tests when nanopub server is unreachable ([0102043](https://github.com/Nanopublication/nanopub-py/commit/010204334bdfec1661ae8810ff8a14a387185960))
+
+### Documentation
+
+* **cli:** note that the signer can be a sub-IRI of the signed nanopub ([07d2286](https://github.com/Nanopublication/nanopub-py/commit/07d2286c4409ff68efc49d5260c46700916ad7d9))
+* **examples:** note the signer id can be any URI, not just ORCID ([15390a9](https://github.com/Nanopublication/nanopub-py/commit/15390a9637799681360e242bc29c0056c50acadc))
+
+### Tests
+
+* add tests for graph serialization order and integrity ([6242bc4](https://github.com/Nanopublication/nanopub-py/commit/6242bc4445b2ff232de4766f1606a91d8eeb1544))
+* **cli:** cover signing with an explicit ORCID ([1e198be](https://github.com/Nanopublication/nanopub-py/commit/1e198bec54e849f397a74a2494b54f00d64758ac))
+* **fdo:** rerun the FDO integration tests on transient network errors ([45ef492](https://github.com/Nanopublication/nanopub-py/commit/45ef492fa979c2650f1c7d65e10087398d1a2896))
+* **orcid_id:** add unit tests ([bfbb7a6](https://github.com/Nanopublication/nanopub-py/commit/bfbb7a6e8bdc1f7289b9407a76d3a206d8fb04ee))
+* **profile:** add tests for missing private and public key file errors ([20a8e72](https://github.com/Nanopublication/nanopub-py/commit/20a8e7289e0797d5f62c75a57b99a1e504fc912e))
+* **profile:** cover agent_id and legacy orcid_id back-compat ([90ea8ed](https://github.com/Nanopublication/nanopub-py/commit/90ea8edfc68ababca49b7adbd36f44bb03dc25e7))
+* **profile:** lock canonical pubkey literal invariant ([9d3096e](https://github.com/Nanopublication/nanopub-py/commit/9d3096e897d9c061c6d6a4ec47aa934908e44492))
+* **profile:** update instantiation tests with ORCID ID handling ([353f847](https://github.com/Nanopublication/nanopub-py/commit/353f847306fd202fec44e1226b8e1ce6a9bda68c))
+* **profile:** update ORCID handling to use agent_id instead of deprecated orcid_id ([ca4b5bb](https://github.com/Nanopublication/nanopub-py/commit/ca4b5bb66d67d5b15008a69348f3ebcd5e40e0ef))
+* **profile:** update to use dynamic key loading from nanopub-testsuite-connector ([9df4144](https://github.com/Nanopublication/nanopub-py/commit/9df4144e188a334b67e6475c6cf919546157247f))
+* **serialized:** use conventional order constant instead of array with ordered items ([517b2bb](https://github.com/Nanopublication/nanopub-py/commit/517b2bbd58dbb8cc32782956b49975b82b4577be))
+* **sign:** cover self-signed agent introductions ([c1db20a](https://github.com/Nanopublication/nanopub-py/commit/c1db20a59b30edf63b066d915d24684f67272aa5)), closes [#127](https://github.com/Nanopublication/nanopub-py/issues/127)
+* stop test_publish_calls_sign from publishing to the production registry ([d1fea23](https://github.com/Nanopublication/nanopub-py/commit/d1fea233852ff61bb0c9b31f2292fcbd83cd1235))
+* update graph order assertion to include additional named graph ([f49d060](https://github.com/Nanopublication/nanopub-py/commit/f49d06046fc0bf05920e51465ff6122443d50a33))
+
+### Build and continuous integration
+
+* **deps:** lock file maintenance ([ebe1203](https://github.com/Nanopublication/nanopub-py/commit/ebe12039fb8efc00bc18b97a73023c7fb281ea16))
+* **deps:** update actions/checkout action to v7 ([c43af5b](https://github.com/Nanopublication/nanopub-py/commit/c43af5bc5c19493de1422d7050c0943e4cf3113e))
+* **deps:** update actions/setup-node action to v7 ([3cebefa](https://github.com/Nanopublication/nanopub-py/commit/3cebefa069bf6e585226c2035649c0b23972bd4c))
+* **deps:** update actions/setup-node action to v7.1.0 ([f0b50a6](https://github.com/Nanopublication/nanopub-py/commit/f0b50a629d60b5564a9f7ba9cc174816aad6d593))
+* **deps:** update astral-sh/setup-uv action to v10 ([1fa73c7](https://github.com/Nanopublication/nanopub-py/commit/1fa73c7d03974fbd23080b82ef8b1c94a799a07a))
+* **deps:** update astral-sh/setup-uv action to v10.3.0 ([a37e292](https://github.com/Nanopublication/nanopub-py/commit/a37e292d00ac08c9b2197eee4b1f7bef0d6b367b))
+* **deps:** update astral-sh/setup-uv action to v10.3.2 ([f80f447](https://github.com/Nanopublication/nanopub-py/commit/f80f447bb065b2a0683d27e4f3049259cebb5599))
+* **deps:** update astral-sh/setup-uv action to v10.3.3 ([8bcaf00](https://github.com/Nanopublication/nanopub-py/commit/8bcaf0036fb76120e0686fba408e51a144719116))
+* **deps:** update astral-sh/setup-uv action to v10.4.0 ([9d9ce1d](https://github.com/Nanopublication/nanopub-py/commit/9d9ce1d4201d322260891403c9087d081b79de11))
+* **deps:** update astral-sh/setup-uv action to v8 ([da2c870](https://github.com/Nanopublication/nanopub-py/commit/da2c8704a3a536022aa32702c5b9b896dc233b25))
+* **deps:** update astral-sh/setup-uv action to v9 ([5b4d33c](https://github.com/Nanopublication/nanopub-py/commit/5b4d33cba50c6da212f2126a7921d7cebd37a189))
+* **deps:** update dependency autoflake to >=2.4.0,<2.5.0 ([9ecbbf3](https://github.com/Nanopublication/nanopub-py/commit/9ecbbf33a17576b76a40ec720829f4d4dc85424f))
+* **deps:** update dependency autoflake to v2 ([18c6503](https://github.com/Nanopublication/nanopub-py/commit/18c65034eb5f451c3c3ec921972b7893af9170a4))
+* **deps:** update dependency node to v26 ([dcf3274](https://github.com/Nanopublication/nanopub-py/commit/dcf327451e15e216ecd39cff76ec168fee959d5e))
+* **deps:** update dependency pre-commit to >=4.7.0,<4.8.0 ([fe897c5](https://github.com/Nanopublication/nanopub-py/commit/fe897c5d88f13882176584c21adf154567ca71e3))
+* **deps:** update dependency pre-commit to v3 ([86ab78d](https://github.com/Nanopublication/nanopub-py/commit/86ab78d3a906c62b6836cc55995f8f4b2e512617))
+* **deps:** update dependency pre-commit to v4 ([fe9ea10](https://github.com/Nanopublication/nanopub-py/commit/fe9ea10d86bb4b23ce97b012ebf32798553bacdf))
+* **deps:** update dependency semantic-release-preconfigured-conventional-commits to v1.1.159 ([f9230aa](https://github.com/Nanopublication/nanopub-py/commit/f9230aad20ca94affbfc4cc034d3b9d4223c6e3f))
+* **deps:** update Node.j to v24.11.1 ([544246f](https://github.com/Nanopublication/nanopub-py/commit/544246f4390c863157cb20ff3999f0b41229bb0d))
+* replace non-valid orcid with valid one for testing ([b763318](https://github.com/Nanopublication/nanopub-py/commit/b763318bb374595fe0902e3233f56c524b8c4468))
+* test against rdflib 7.6.0 as well ([1cd4015](https://github.com/Nanopublication/nanopub-py/commit/1cd401520084d07682f847248409723f052f3bf9))
+* test against rdflib 7.6.0 in autorelease too ([847d2bb](https://github.com/Nanopublication/nanopub-py/commit/847d2bba4304d5a28a4a8eb9953d7d9511e20c62))
+
+### General maintenance
+
+* Configure Renovate ([#251](https://github.com/Nanopublication/nanopub-py/issues/251)) ([dedc051](https://github.com/Nanopublication/nanopub-py/commit/dedc0510c45d635b85eca1d5a0bffe323db94a5a))
+* **renovate:** update configuration ([75fa882](https://github.com/Nanopublication/nanopub-py/commit/75fa8827fbe815a445a3da0f5a0eb8df0cc111be))
+* update ORCIDs in examples and tests to only use valid ORCIDs ([b12ccbb](https://github.com/Nanopublication/nanopub-py/commit/b12ccbba0e8900531764dc29b4f31dbc8c212cf7))
+
+### Refactoring
+
+* **client:** reuse the response from the surviving query server ([3dec788](https://github.com/Nanopublication/nanopub-py/commit/3dec788abc9f945803cc0bfda6ff94be0fd53f00))
+* **orcid_id:** improve ORCID validation ([8dfb95d](https://github.com/Nanopublication/nanopub-py/commit/8dfb95d7b088dac1676f66094c1db6505a16aab7))
+* **orcid_id:** replace validate_agent_id with _normalize_agent_id for improved ORCID handling ([4a630d2](https://github.com/Nanopublication/nanopub-py/commit/4a630d27fe832fc955a32ad1fc2fcd0827f1feab))
+
 ## [2.2.2](https://github.com/Nanopublication/nanopub-py/compare/v2.2.1...v2.2.2) (2026-06-23)
 
 ### Bug Fixes
