@@ -104,3 +104,17 @@ def test_testsuite_invalid_plain(entry):
     with pytest.raises(MalformedNanopubError):
         np = Nanopub(conf=testsuite_conf, rdf=Path(entry.path))
         _ = np.is_valid
+
+
+@pytest.mark.parametrize(
+    "entry",
+    _suite.get_invalid(TestSuiteSubfolder.SIGNED),
+    ids=lambda e: e.name,
+)
+def test_testsuite_invalid_signed(entry):
+    print(f"❎ Testing invalid signed nanopub: {entry.path}")
+
+    with pytest.raises(MalformedNanopubError):
+        np = Nanopub(conf=testsuite_conf, rdf=Path(entry.path))
+        _ = np.is_valid
+        _ = np.has_valid_signature

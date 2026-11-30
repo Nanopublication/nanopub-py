@@ -4,8 +4,8 @@ from base64 import decodebytes, encodebytes
 
 import requests
 from Crypto.Hash import SHA256
-from Crypto.PublicKey import RSA
-from Crypto.Signature import PKCS1_v1_5
+from Crypto.PublicKey import DSA, RSA
+from Crypto.Signature import DSS, pkcs1_15
 from rdflib import BNode, Dataset, Graph, Literal, Namespace, URIRef
 
 from nanopub.definitions import (
@@ -61,8 +61,7 @@ def add_signature(g: Dataset, profile: Profile, dummy_namespace: Namespace, pubi
 
     # Sign the normalized RDF with the private RSA key
     private_key = RSA.import_key(decodebytes(profile.private_key.encode()))
-    signer = PKCS1_v1_5.new(private_key)
-    signature_b = signer.sign(SHA256.new(normed_rdf.encode()))
+    signature_b = pkcs1_15.new(private_key).sign(SHA256.new(normed_rdf.encode()))
     signature = encodebytes(signature_b).decode().replace("\n", "")
     logger.debug(f"Nanopub signature: {signature}")
 
@@ -160,47 +159,63 @@ def verify_trusty(g: Dataset, source_uri: str, source_namespace: Namespace) -> b
 
 
 def verify_signature(g: Dataset, source_uri: str, source_namespace: Namespace) -> bool:
-    """Verify RSA signature in a nanopub Graph"""
+    """Verify the signature in a nanopub Graph (RSA or DSA, with SHA-256).
+
+    Returns True if the signature fits the content and the public key that the nanopub
+    names, and raises MalformedNanopubError if it does not. Whether that key belongs to
+    the agent the nanopub names is not checked here.
+    """
     # Get signature and public key from the triples
     np_signature_target = [s for s, _, _, _ in g.quads((None, NPX.hasSignatureTarget, URIRef(source_uri), None))]
     if not np_signature_target:
-        raise MalformedNanopubError("No Signature targeting the '{source_uri}' nanopublication")
+        raise MalformedNanopubError(f"No Signature targeting the '{source_uri}' nanopublication")
 
     np_signature_target = np_signature_target[0]
 
     np_sign = [o for _, _, o, _ in g.quads((np_signature_target, NPX.hasSignature, None, None))]
-    if not np_sign:
-        raise MalformedNanopubError("No Signature found in the nanopublication RDF")
-
+    if len(np_sign) != 1:
+        raise MalformedNanopubError(
+            f"Expected exactly one signature in the nanopublication RDF, found {len(np_sign)}")
     np_sign = np_sign[0]
 
-    np_algo = [o for _, _, o, _ in g.quads((np_signature_target, NPX.hasAlgorithm, None, None))][0]
-    if np_algo and str(np_algo).upper() != "RSA":
-        if np_algo and str(np_algo).upper() == "DSA":
-            # TODO implement DSA signature verification
-            logger.info("DSA signature algorithm is not supported yet, skipping signature verification")
-            return True
-        else:
-            raise MalformedNanopubError(
-                f"Signature algorithm '{np_algo}' is not supported, only RSA is supported"
-            )
+    np_algo = [o for _, _, o, _ in g.quads((np_signature_target, NPX.hasAlgorithm, None, None))]
+    if not np_algo:
+        raise MalformedNanopubError("No signature algorithm found in the nanopublication RDF")
+    algorithm = str(np_algo[0]).upper()
+    if algorithm not in ("RSA", "DSA"):
+        raise MalformedNanopubError(
+            f"Signature algorithm '{np_algo[0]}' is not supported, only RSA and DSA are supported"
+        )
 
-    # Normalize RDF
-    quads = RdfUtils.get_quads(g)
+    np_pubkey = [o for _, _, o, _ in g.quads((np_signature_target, NPX.hasPublicKey, None, None))]
+    if not np_pubkey:
+        raise MalformedNanopubError("No public key found in the nanopublication RDF")
+
+    # Normalize RDF. The signature was made over the nanopub without the signature
+    # itself (see add_signature), so that triple is left out here as well
+    quads = [
+        (c, s, p, o) for c, s, p, o in RdfUtils.get_quads(g)
+        if not (s == np_signature_target and p == NPX.hasSignature)
+    ]
     normed_rdf = RdfHasher.normalize_quads(
         quads,
         baseuri=str(source_namespace),
         hashstr=" "
     )
-    np_pubkey = [o for _, _, o, _ in g.quads((np_signature_target, NPX.hasPublicKey, None, None))][0]
-    # Verify signature using the normalized RDF
-    key = RSA.import_key(decodebytes(str(np_pubkey).encode()))
     hash_value = SHA256.new(normed_rdf.encode())
-    verifier = PKCS1_v1_5.new(key)
+
+    # Verify the signature using the normalized RDF. The verifiers used here raise a
+    # ValueError if the signature does not fit
     try:
-        verifier.verify(hash_value, decodebytes(str(np_sign).encode()))
-    except Exception as e:
-        raise MalformedNanopubError(e)
+        public_key = decodebytes(str(np_pubkey[0]).encode())
+        signature = decodebytes(str(np_sign).encode())
+        if algorithm == "RSA":
+            pkcs1_15.new(RSA.import_key(public_key)).verify(hash_value, signature)
+        else:
+            DSS.new(DSA.import_key(public_key), "fips-186-3", encoding="der").verify(hash_value, signature)
+    except (ValueError, TypeError, IndexError) as e:
+        raise MalformedNanopubError(
+            f"The signature of the nanopub {source_uri} is not valid: {e}") from e
 
     # np_signedBy = [o for _, _, o, _ in g.quads((np_signature_target, NPX.signedBy, None, None))]
     # if not np_signedBy:

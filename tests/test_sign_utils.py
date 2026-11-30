@@ -1,6 +1,9 @@
 import re
+from base64 import encodebytes
 from copy import deepcopy
 
+import pytest
+from Crypto.PublicKey import RSA
 from rdflib import Dataset, URIRef, Literal, Namespace, Graph
 from rdflib.namespace import FOAF
 
@@ -8,8 +11,9 @@ from nanopub import Nanopub
 from nanopub.definitions import DUMMY_NAMESPACE, NP_PREFIX, NP_TEMP_PREFIX
 from nanopub.namespaces import NPX
 from nanopub.profile import Profile
-from nanopub.sign_utils import add_signature
-from nanopub.trustyuri.rdf import RdfUtils
+from nanopub.sign_utils import add_signature, verify_signature
+from nanopub.trustyuri.rdf import RdfHasher, RdfUtils
+from nanopub.utils import MalformedNanopubError, extract_np_metadata
 from tests.conftest import default_conf, profile_test
 
 
@@ -132,3 +136,98 @@ class TestSelfSignedIntroduction:
         assert str(signed_by[0]) == "https://orcid.org/0000-0002-1825-0097"
         assert np.has_valid_signature
         assert np.has_valid_trusty
+
+
+class TestVerifySignature:
+    """A signature that does not fit the content or the public key must be refused.
+
+    Each forged nanopub below gets its trusty URI recomputed, which needs no key, so
+    that only the signature check stands between it and being accepted.
+    """
+
+    @staticmethod
+    def _signed() -> Nanopub:
+        np = Nanopub(conf=deepcopy(default_conf))
+        np.assertion.add((
+            URIRef("https://example.org/release"),
+            URIRef("https://example.org/verificationResult"),
+            Literal("Passed"),
+        ))
+        np.sign()
+        return np
+
+    @staticmethod
+    def _with_new_trusty_uri(trig: str) -> Dataset:
+        """Recompute the trusty URI of a changed nanopub, leaving its signature as it is"""
+        g = Dataset()
+        g.parse(data=trig, format="trig")
+        old_trusty = re.search(r"RA[A-Za-z0-9_\-]{43}", trig).group(0)
+        new_trusty = RdfHasher.make_hash(
+            RdfUtils.get_quads(g),
+            baseuri=str(extract_np_metadata(g).namespace),
+            hashstr=" "
+        )
+        forged = Dataset()
+        forged.parse(data=trig.replace(old_trusty, new_trusty), format="trig")
+        return forged
+
+    @staticmethod
+    def _verify(g: Dataset) -> bool:
+        meta = extract_np_metadata(g)
+        return verify_signature(g, str(meta.np_uri), meta.namespace)
+
+    def test_valid_signature(self):
+        np = self._signed()
+        assert self._verify(np.rdf)
+        assert np.is_valid
+
+    def test_changed_content_with_recomputed_trusty_uri(self):
+        trig = self._signed().rdf.serialize(format="trig")
+        forged = self._with_new_trusty_uri(trig.replace('"Passed"', '"Failed"'))
+
+        with pytest.raises(MalformedNanopubError):
+            self._verify(forged)
+        with pytest.raises(MalformedNanopubError):
+            Nanopub(rdf=forged)
+
+    def test_signature_replaced(self):
+        np = self._signed()
+        trig = np.rdf.serialize(format="trig")
+        not_a_signature = encodebytes(b"\x01" * 256).decode().replace("\n", "")
+        forged = self._with_new_trusty_uri(trig.replace(str(np.metadata.signature), not_a_signature))
+
+        with pytest.raises(MalformedNanopubError):
+            self._verify(forged)
+
+    def test_signature_not_base64(self):
+        np = self._signed()
+        trig = np.rdf.serialize(format="trig")
+        forged = self._with_new_trusty_uri(trig.replace(str(np.metadata.signature), "not a signature"))
+
+        with pytest.raises(MalformedNanopubError):
+            self._verify(forged)
+
+    def test_public_key_replaced(self):
+        np = self._signed()
+        trig = np.rdf.serialize(format="trig")
+        other_key = encodebytes(RSA.generate(2048).publickey().export_key(format="DER")).decode().replace("\n", "")
+        forged = self._with_new_trusty_uri(trig.replace(str(np.metadata.public_key), other_key))
+
+        with pytest.raises(MalformedNanopubError):
+            self._verify(forged)
+
+    def test_algorithm_set_to_dsa(self):
+        """Naming another algorithm must not switch the check off"""
+        trig = self._signed().rdf.serialize(format="trig")
+        forged = self._with_new_trusty_uri(
+            trig.replace('"Passed"', '"Failed"').replace('"RSA"', '"DSA"'))
+
+        with pytest.raises(MalformedNanopubError):
+            self._verify(forged)
+
+    def test_unknown_algorithm(self):
+        trig = self._signed().rdf.serialize(format="trig")
+        forged = self._with_new_trusty_uri(trig.replace('"RSA"', '"NONE"'))
+
+        with pytest.raises(MalformedNanopubError):
+            self._verify(forged)
