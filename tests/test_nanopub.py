@@ -212,7 +212,7 @@ class TestCreationFromSourceUri:
 
         with patch(
                 "nanopub.nanopub.requests.get", side_effect=[fail, _make_ok_response(
-                    testsuite.get_by_nanopub_uri("http://example.org/nanopub-validator-example/").path.read_text()
+                    testsuite.get_by_nanopub_uri("http://example.org/nanopub-validator-example/").read_text()
                 )]
         ) as mock_get:
             np = Nanopub(
@@ -226,7 +226,7 @@ class TestCreationFromSourceUri:
     def test_metadata_matches_fetched_graph(self, testsuite):
         """Metadata extracted from the fetched graph should reference the nanopub URI."""
         with patch("nanopub.nanopub.requests.get", return_value=_make_ok_response(
-                testsuite.get_by_nanopub_uri("http://example.org/nanopub-validator-example/").path.read_text()
+                testsuite.get_by_nanopub_uri("http://example.org/nanopub-validator-example/").read_text()
         )):
             np = Nanopub(source_uri="https://purl.org/np/whateverNp", conf=NanopubConf())
 
@@ -262,7 +262,7 @@ class TestCreationFromDataset:
     def test_metadata_matches_graph(self, testsuite):
         """Metadata np_uri should reflect the URI in the parsed trig."""
         ds = Dataset()
-        ds.parse(data=testsuite.get_by_nanopub_uri("http://example.org/nanopub-validator-example/").path.read_text(),
+        ds.parse(data=testsuite.get_by_nanopub_uri("http://example.org/nanopub-validator-example/").read_text(),
                  format="trig")
         np = Nanopub(rdf=ds, conf=NanopubConf())
         assert "http://example.org/nanopub-validator-example/" in str(np.metadata.np_uri)
@@ -273,7 +273,7 @@ class TestCreationFromFile:
     def test_trig_file_is_parsed(self, tmp_path, testsuite):
         """A .trig file on disk should be parsed into a non-empty graph."""
         trig_file = tmp_path / "test.trig"
-        trig_file.write_text(testsuite.get_valid(TestSuiteSubfolder.PLAIN)[0].path.read_text())
+        trig_file.write_text(testsuite.get_valid(TestSuiteSubfolder.PLAIN)[0].read_text())
 
         np = Nanopub(rdf=trig_file, conf=NanopubConf())
 
@@ -283,7 +283,7 @@ class TestCreationFromFile:
     def test_all_sub_graphs_non_empty(self, tmp_path, testsuite):
         """All four named sub-graphs should be non-empty when loaded from file."""
         trig_file = tmp_path / "test.trig"
-        trig_file.write_text(testsuite.get_valid(TestSuiteSubfolder.PLAIN)[0].path.read_text())
+        trig_file.write_text(testsuite.get_valid(TestSuiteSubfolder.PLAIN)[0].read_text())
 
         np = Nanopub(rdf=trig_file, conf=NanopubConf())
 
@@ -300,7 +300,7 @@ class TestCreationFromFile:
         """Metadata np_uri should match the URI declared inside the trig file."""
         trig_file = tmp_path / "test.trig"
         trig_file.write_text(
-            testsuite.get_by_nanopub_uri("http://example.org/nanopub-validator-example/").path.read_text())
+            testsuite.get_by_nanopub_uri("http://example.org/nanopub-validator-example/").read_text())
 
         np = Nanopub(rdf=trig_file)
 
@@ -351,7 +351,7 @@ class TestCreationFromTrustyNanopub:
         """source_uri should be set from the trusty URI found in the graph."""
         ds = Dataset()
         ds.parse(data=testsuite.get_by_nanopub_uri(
-            "http://purl.org/np/RA1sViVmXf-W2aZW4Qk74KTaiD9gpLBPe2LhMsinHKKz8").path.read_text(), format="trig")
+            "http://purl.org/np/RA1sViVmXf-W2aZW4Qk74KTaiD9gpLBPe2LhMsinHKKz8").read_text(), format="trig")
         np = Nanopub(rdf=ds, conf=NanopubConf())
         assert np.source_uri == "http://purl.org/np/RA1sViVmXf-W2aZW4Qk74KTaiD9gpLBPe2LhMsinHKKz8"
         assert np.is_valid
@@ -360,7 +360,7 @@ class TestCreationFromTrustyNanopub:
         """source_uri should be set from the trusty URI when loaded from a file."""
         trig_file = tmp_path / "trusty.trig"
         trig_file.write_text(testsuite.get_by_nanopub_uri(
-            "http://purl.org/np/RA1sViVmXf-W2aZW4Qk74KTaiD9gpLBPe2LhMsinHKKz8").path.read_text())
+            "http://purl.org/np/RA1sViVmXf-W2aZW4Qk74KTaiD9gpLBPe2LhMsinHKKz8").read_text())
         np = Nanopub(rdf=trig_file, conf=NanopubConf())
         assert np.source_uri == "http://purl.org/np/RA1sViVmXf-W2aZW4Qk74KTaiD9gpLBPe2LhMsinHKKz8"
         assert np.is_valid
@@ -369,7 +369,7 @@ class TestCreationFromTrustyNanopub:
         """Metadata np_uri should match the trusty URI declared in the graph."""
         ds = Dataset()
         ds.parse(data=testsuite.get_by_nanopub_uri(
-            "http://purl.org/np/RA1sViVmXf-W2aZW4Qk74KTaiD9gpLBPe2LhMsinHKKz8").path.read_text(), format="trig")
+            "http://purl.org/np/RA1sViVmXf-W2aZW4Qk74KTaiD9gpLBPe2LhMsinHKKz8").read_text(), format="trig")
         np = Nanopub(rdf=ds, conf=NanopubConf())
         assert str(np.metadata.np_uri) == "http://purl.org/np/RA1sViVmXf-W2aZW4Qk74KTaiD9gpLBPe2LhMsinHKKz8"
         assert np.is_valid
@@ -378,7 +378,7 @@ class TestCreationFromTrustyNanopub:
         """All four sub-graphs should be populated from a trusty trig."""
         ds = Dataset()
         ds.parse(data=testsuite.get_by_nanopub_uri(
-            "http://purl.org/np/RA1sViVmXf-W2aZW4Qk74KTaiD9gpLBPe2LhMsinHKKz8").path.read_text(), format="trig")
+            "http://purl.org/np/RA1sViVmXf-W2aZW4Qk74KTaiD9gpLBPe2LhMsinHKKz8").read_text(), format="trig")
         np = Nanopub(rdf=ds, conf=NanopubConf())
         assert len(np.head) > 0
         assert len(np.assertion) > 0
@@ -389,7 +389,7 @@ class TestCreationFromTrustyNanopub:
         """get_source_uri_from_graph should extract the trusty URI from the head."""
         ds = Dataset()
         ds.parse(data=testsuite.get_by_nanopub_uri(
-            "http://purl.org/np/RA1sViVmXf-W2aZW4Qk74KTaiD9gpLBPe2LhMsinHKKz8").path.read_text(), format="trig")
+            "http://purl.org/np/RA1sViVmXf-W2aZW4Qk74KTaiD9gpLBPe2LhMsinHKKz8").read_text(), format="trig")
         np = Nanopub(rdf=ds, conf=NanopubConf())
         assert np.get_source_uri_from_graph == "http://purl.org/np/RA1sViVmXf-W2aZW4Qk74KTaiD9gpLBPe2LhMsinHKKz8"
 
