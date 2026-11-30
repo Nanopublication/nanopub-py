@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 2
 requires-python = ">=3.12.0, <4.0.0"
 resolution-markers = [
     "python_full_version >= '3.14'",
@@ -1529,21 +1529,21 @@ test = [
     { name = "flaky" },
     { name = "isort", specifier = ">=5.11.0" },
     { name = "mypy", specifier = ">=0.991" },
-    { name = "nanopub-testsuite-connector", specifier = ">=1.0.0" },
+    { name = "nanopub-testsuite-connector", specifier = ">=1.0.1" },
     { name = "pytest", specifier = ">=7.1.3" },
     { name = "pytest-cov", specifier = ">=3.0.0" },
 ]
 
 [[package]]
 name = "nanopub-testsuite-connector"
-version = "1.0.0"
+version = "1.0.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "rdflib" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/40/bb/1437f6c23754e21d3814d434bdc68e645cb22a2d7e73c2a890537dae0548/nanopub_testsuite_connector-1.0.0.tar.gz", hash = "sha256:a3e25c75abe79a6323ca8bcebe32abd9f0ef45dbc0e2b228f9189edef61cb674", size = 67258, upload-time = "2026-03-27T13:29:50.42Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a3/f0/2725d30b4cc8b2e6112133be4d39021a3dea58c2629ea28c7b047d532c18/nanopub_testsuite_connector-1.0.1.tar.gz", hash = "sha256:82f38f8f0b59e939c6413c74116f420a1268da71d32111994e15ee15a755650c", size = 90193, upload-time = "2026-11-30T15:11:22.928Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e7/e4/2ab25a1f21fad40785add5b750842e3e19316ac4e27903ab133c5e27d084/nanopub_testsuite_connector-1.0.0-py3-none-any.whl", hash = "sha256:c71bfdb05bb1ba2d83c4e999bda3a1f4a667fc166135c220ec00c6aa0ca5df27", size = 10414, upload-time = "2026-03-27T13:29:49.453Z" },
+    { url = "https://files.pythonhosted.org/packages/36/1f/72c9909f0c54ae0cff846cac7125e430ae485dad86814444c24d725db30d/nanopub_testsuite_connector-1.0.1-py3-none-any.whl", hash = "sha256:bff3380e059bc9dfee84539bd4ebffa3be6be9008351c2dacf5b1c1f179c594a", size = 10572, upload-time = "2026-11-30T15:11:22.001Z" },
 ]
 
 [[package]]

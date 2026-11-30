@@ -126,7 +126,7 @@ def test_sign_with_orcid(testsuite, tmp_path):
     """A bare ORCID passed to --orcid is normalized and recorded as signedBy."""
     tc = testsuite.get_transform_cases()[0]
     test_file = tmp_path / "to_sign.trig"
-    test_file.write_text(tc.plain.path.read_text())
+    test_file.write_text(tc.plain.read_text())
     private_key = str(testsuite.get_signing_key(tc.key_name).private_key)
 
     result = runner.invoke(cli, [
