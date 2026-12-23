@@ -89,6 +89,7 @@ class TestCreation:
         )
         assert len(triples) == 1
 
+    @pytest.mark.network
     def test_nanopub_update(self):
         assertion = Graph()
         assertion.add(

@@ -58,6 +58,7 @@ class TestCreation:
         with pytest.raises(AssertionError):
             retract_np._check_public_keys_match(uri_to_retract)
 
+    @pytest.mark.network
     def test_nanopub_retract(self):
         assertion = Graph()
         assertion.add(

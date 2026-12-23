@@ -1,6 +1,7 @@
 from unittest.mock import patch, MagicMock
 from rdflib import Graph, URIRef
 import pytest
+from nanopub import Nanopub
 from nanopub.fdo.fdo_record import FdoRecord
 from nanopub.fdo.retrieve import NanopubConf
 from nanopub.fdo.retrieve import (
@@ -10,6 +11,12 @@ from nanopub.fdo.retrieve import (
     resolve_handle_metadata,
     get_fdo_uri_from_fdo_record,
     resolve_in_nanopub_network
+)
+from tests.conftest import testsuite_conf
+
+FDO_WITH_DATA_REF_ARTIFACT_CODE = "RA1KlMiWjiJtQiU2R6twcLtvZv93KOqJGoXuk-HjkgiNE"
+NANODASH_README_URL = URIRef(
+    "https://raw.githubusercontent.com/knowledgepixels/nanodash/refs/heads/master/README.md"
 )
 
 @patch("nanopub.fdo.retrieve.resolve_in_nanopub_network")
@@ -44,19 +51,43 @@ def test_retrieve_record_from_id(mock_handle):
 
 
 @patch("nanopub.fdo.retrieve.get_session")
-@patch("nanopub.fdo.retrieve.resolve_id")
-def test_retrieve_content_from_id(mock_resolve_id, mock_get_session):
-    mock_response = MagicMock()
-    mock_response.content = b"fake content"
-    mock_response.raise_for_status = MagicMock()
-    mock_get_session.return_value.get.return_value = mock_response
+@patch("nanopub.fdo.retrieve.resolve_in_nanopub_network")
+def test_retrieve_content_from_id(mock_resolve, mock_get_session, testsuite):
+    """The file an FDO nanopub refers to is downloaded and returned."""
+    fdo_nanopub = Nanopub(
+        conf=testsuite_conf,
+        rdf=testsuite.get_by_artifact_code(FDO_WITH_DATA_REF_ARTIFACT_CODE).path,
+    )
+    mock_resolve.return_value = fdo_nanopub
+    mock_get = mock_get_session.return_value.get
+    mock_get.return_value.content = b"fake content"
 
-    mock_record = MagicMock()
-    mock_record.get_data_ref.return_value = "https://example.org/file.txt"
-    mock_resolve_id.return_value = mock_record
+    assert FdoRecord(assertion=fdo_nanopub.assertion).get_data_ref() == NANODASH_README_URL
 
-    content = retrieve_content_from_id("21.T11966/fake")
+    content = retrieve_content_from_id(FDO_WITH_DATA_REF_ARTIFACT_CODE)
+
+    mock_get.assert_called_once_with(str(NANODASH_README_URL))
     assert content == b"fake content"
+
+
+@patch("nanopub.fdo.retrieve.get_session")
+@patch("nanopub.fdo.retrieve.resolve_id")
+def test_retrieve_content_from_id_multiple_datarefs(mock_resolve_id, mock_get_session, tmp_path):
+    """Every file an FDO refers to is downloaded and returned, in order."""
+    contents_by_file_name = {"first.txt": b"first", "second.txt": b"second", "third.txt": b"third"}
+    record = FdoRecord(profile_uri="https://example.org/profile")
+    for file_name, content in contents_by_file_name.items():
+        (tmp_path / file_name).write_bytes(content)
+        record.set_data_ref(f"https://example.org/{file_name}")
+
+    def respond_with_local_file(url):
+        """Answer a request for a URL with the local file of the same name."""
+        return MagicMock(content=(tmp_path / url.rsplit("/", 1)[-1]).read_bytes())
+
+    mock_resolve_id.return_value = record
+    mock_get_session.return_value.get.side_effect = respond_with_local_file
+
+    assert retrieve_content_from_id("21.T11966/fake") == list(contents_by_file_name.values())
 
 
 @patch("nanopub.fdo.retrieve.get_session")
