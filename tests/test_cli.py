@@ -101,6 +101,7 @@ def test_profile():
     assert "User profile in" in result.stdout
 
 
+@pytest.mark.network
 def test_publish(testsuite):
     test_file = str(testsuite.get_valid(TestSuiteSubfolder.PLAIN)[0].path)
     result = runner.invoke(cli, [

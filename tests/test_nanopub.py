@@ -665,6 +665,7 @@ class TestSign:
 
 class TestPublish:
 
+    @pytest.mark.network
     def test_nanopub_publish(self):
         expected_trusty = "RAIh8Oq-29dIVTZDhETpJ6f8oxxrILbZ3gSxkyAQY4220"
         assertion = Graph()
